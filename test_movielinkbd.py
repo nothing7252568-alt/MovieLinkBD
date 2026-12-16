@@ -99,6 +99,8 @@ class UnitTests(unittest.TestCase):
                          "Breaking Bad S1")
         self.assertEqual(addon.display_name("The Odyssey (Hindi)", "Hindi"),
                          "The Odyssey")
+        self.assertEqual(addon.display_name("The Odyssey (Marathi)", "Marathi"),
+                         "The Odyssey")
         self.assertEqual(
             addon.build_description("Hindi", "1080p", "BluRay", "S1",
                                     ["Codec: H.264", "Size: 1.2 GB"]),

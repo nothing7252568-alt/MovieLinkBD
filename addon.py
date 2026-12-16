@@ -1550,6 +1550,11 @@ def _strip_language_tags(title):
         if canonical_language(tag) or re.search(
                 r"\b(version|dub|dubbed|sub|subbed|audio)\b", tag, re.I):
             return " "
+        # A trailing alphabetic label can be a language not in the alias table
+        # (for example, Marathi). Keep years and numbered edition labels.
+        if match.end() == len(str(title or "")) and re.fullmatch(
+                r"[A-Za-z]+(?:[\s_-]+[A-Za-z]+){0,2}", tag.strip()):
+            return " "
         return match.group(0)
     return _LANG_TAG_RE.sub(_drop, str(title or ""))
 
