@@ -135,6 +135,16 @@ class UnitTests(unittest.TestCase):
         self.assertEqual(addon.MANIFEST["types"], ["movie", "series"])
         self.assertIn("tt", addon.MANIFEST["idPrefixes"])
 
+    def test_beamup_host_suffix(self):
+        handler = addon.Handler.__new__(addon.Handler)
+        handler.headers = {
+            "Host": "aef24bf329f9-movielinkbd",
+            "X-Forwarded-Proto": "https",
+        }
+        self.assertEqual(
+            handler._host_base(),
+            "https://aef24bf329f9-movielinkbd.baby-beamup.club")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

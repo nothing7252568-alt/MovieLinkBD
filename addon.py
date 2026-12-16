@@ -56,6 +56,7 @@ _PATHS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 _PATH_CACHE = {}
 _PATHS_SAVE_TS = [0.0]
 _LAST_ERROR = {}
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
 
 
 def _cache_get(store, key):
@@ -1970,9 +1971,17 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def _host_base(self):
+        if PUBLIC_BASE_URL:
+            return PUBLIC_BASE_URL
         host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or ""
         proto = self.headers.get("X-Forwarded-Proto") or "http"
         if host:
+            host = host.split(",", 1)[0].strip().rstrip("/")
+            # BeamUp can pass the internal app host without its public suffix.
+            # Restore it so the homepage and manifest expose installable URLs.
+            if ("." not in host and re.match(
+                    r"^[a-z0-9][a-z0-9-]*-[a-z0-9][a-z0-9-]*$", host, re.I)):
+                host += ".baby-beamup.club"
             return "%s://%s" % (proto, host.rstrip("/"))
         return "http://127.0.0.1:%d" % PORT
 
