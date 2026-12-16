@@ -397,6 +397,11 @@ def _get_direct(url, timeout=6, headers=None, no_redirect=False, cookie=""):
 # mirror discovery (from the official homepage's declared address)
 # ---------------------------------------------------------------------------
 _SEEDS = [
+    # Render sometimes cannot fetch the official homepage's rotating mirror
+    # declaration, although the currently declared mirror itself is reachable.
+    # Keep this as a fallback; normal discovery still runs first and can learn
+    # a newer mirror when available.
+    "https://gsp5h8.movielinkbd.cx/",
     "https://movielinkbd.com/",
     "https://movielinkbd.de/",
     "https://movielinkbd.at/",
