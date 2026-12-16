@@ -302,36 +302,15 @@ def _raw_get(url, timeout=6, headers=None, no_redirect=False, proxies=None):
          "Accept-Language": "en-US,en;q=0.8"}
     if headers:
         h.update(headers)
-    req = dict(headers=h, timeout=max(0.8, float(timeout)),
-               allow_redirects=not no_redirect, proxies=proxies)
     try:
-        r = requests.get(url, verify=True, **req)
+        r = requests.get(url, headers=h, timeout=max(0.8, float(timeout)),
+                         allow_redirects=not no_redirect, proxies=proxies)
         body = r.text or ""
         loc = r.headers.get("location") or r.headers.get("Location") or ""
         sc = r.headers.get("set-cookie") or ""
         cm = re.search(r"mlbd_g2=[a-f0-9]{8,64}", sc, re.I)
         return Resp(r.status_code, body, r.url or url, dict(r.headers), loc,
                     cm.group(0) if cm else "")
-    except requests.exceptions.SSLError:
-        # Some hosted runtimes/proxies intermittently fail certificate
-        # verification for the rotating MovieLinkBD mirror. Retry once with
-        # certificate verification disabled; the host is already restricted
-        # by _mirror_host() before proxy fallback is attempted. This keeps the
-        # normal request strict while allowing Render-style deployments to
-        # resolve the mirror when its TLS chain is temporarily misreported.
-        try:
-            r = requests.get(url, verify=False, **req)
-            body = r.text or ""
-            loc = r.headers.get("location") or r.headers.get("Location") or ""
-            sc = r.headers.get("set-cookie") or ""
-            cm = re.search(r"mlbd_g2=[a-f0-9]{8,64}", sc, re.I)
-            return Resp(r.status_code, body, r.url or url, dict(r.headers), loc,
-                        cm.group(0) if cm else "")
-        except requests.RequestException as e:
-            _LAST_ERROR.clear()
-            _LAST_ERROR.update({"t": time.strftime("%H:%M:%S"),
-                                "e": type(e).__name__, "u": url[:90]})
-            return Resp(0, "", url)
     except requests.RequestException as e:
         _LAST_ERROR.clear()
         _LAST_ERROR.update({"t": time.strftime("%H:%M:%S"),
@@ -397,11 +376,6 @@ def _get_direct(url, timeout=6, headers=None, no_redirect=False, cookie=""):
 # mirror discovery (from the official homepage's declared address)
 # ---------------------------------------------------------------------------
 _SEEDS = [
-    # Render sometimes cannot fetch the official homepage's rotating mirror
-    # declaration, although the currently declared mirror itself is reachable.
-    # Keep this as a fallback; normal discovery still runs first and can learn
-    # a newer mirror when available.
-    "https://gsp5h8.movielinkbd.cx/",
     "https://movielinkbd.com/",
     "https://movielinkbd.de/",
     "https://movielinkbd.at/",
