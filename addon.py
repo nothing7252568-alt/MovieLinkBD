@@ -1570,12 +1570,11 @@ def season_label(title, fallback=""):
 
 
 def display_name(title, language="", season=""):
-    """'Show [Hindi] S1' stays clean: one language tag, one season range."""
+    """Return a clean title without appending a language label."""
     if not season:
         season = season_label(title)
     base = stem_title(title) or str(title or "").strip()
-    tag = language_tag(language)
-    out = base + (" " + tag if tag else "")
+    out = base
     if season:
         out += " " + str(season)
     return re.sub(r"\s+", " ", out).strip()

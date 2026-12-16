@@ -94,9 +94,11 @@ class UnitTests(unittest.TestCase):
 
     def test_moviebox_naming(self):
         self.assertEqual(addon.display_name("The Odyssey", "Hindi"),
-                         "The Odyssey [Hindi]")
+                         "The Odyssey")
         self.assertEqual(addon.display_name("Breaking Bad", "Hindi", "S1"),
-                         "Breaking Bad [Hindi] S1")
+                         "Breaking Bad S1")
+        self.assertEqual(addon.display_name("The Odyssey (Hindi)", "Hindi"),
+                         "The Odyssey")
         self.assertEqual(
             addon.build_description("Hindi", "1080p", "BluRay", "S1",
                                     ["Codec: H.264", "Size: 1.2 GB"]),
@@ -119,11 +121,11 @@ class UnitTests(unittest.TestCase):
         cards = addon._make_cards(results, "Movie", "movie", "tt1", 0, 0)
         self.assertEqual([c["url"] for c in cards],
                          ["https://x/1080", "https://x/720", "https://x/480"])
-        self.assertEqual(cards[0]["name"], "Movie [Hindi]")
+        self.assertEqual(cards[0]["name"], "Movie")
         self.assertEqual(cards[0]["description"],
                          "Language: Hindi | Quality: 1080p | Codec: H.264 | Size: 4 GB")
         self.assertEqual(cards[0]["behaviorHints"]["filename"],
-                         "Movie [Hindi] 1080p.mkv")
+                         "Movie 1080p.mkv")
         self.assertTrue(all("2160" not in c["url"] for c in cards))
 
     def test_manifest_shape(self):
